@@ -21,6 +21,7 @@ public:
    static void removeObserver(Observer *observer);
    static void handleMessage(const string &subjectName);
 private:
+   // Publishers and subscribers use the same subject name to find the observer set.
    static map<string, set<Observer*>> observerMap_;
 };
 
@@ -70,6 +71,7 @@ void EventRegistry::deregisterObserver(const string &subjectName, Observer *obse
 }
 
 void EventRegistry::removeObserver(Observer *observer) {
+   // Remove every subscription before the observer's address becomes invalid.
    for (auto entry = observerMap_.begin(); entry != observerMap_.end();) {
       entry->second.erase(observer);
       if (entry->second.empty())
@@ -80,6 +82,7 @@ void EventRegistry::removeObserver(Observer *observer) {
 }
 
 void EventRegistry::handleMessage(const string &subjectName) {
+   // Publishing to a subject with no observers leaves the registry untouched.
    auto entry = observerMap_.find(subjectName);
    if (entry != observerMap_.end())
       for (auto observer : entry->second)

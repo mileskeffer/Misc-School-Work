@@ -27,6 +27,7 @@ public:
    virtual void accept(class PersonVisitor*)=0;  
    virtual ~Person(){}
 private:
+   // Keep the original given name available after the visitor updates firstName_.
    const string givenName_;
    string firstName_;
    Person *spouse_;
@@ -211,6 +212,7 @@ int main(){
    for (auto root : roots)
       root->accept(&updater);
 
+   // Finish all name updates before printing the tree.
    NamePrinter printer;
    cout << "\nNAME LIST\n";
    for (auto root : roots)

@@ -57,6 +57,7 @@ public:
 
 private:
    friend class Document;
+   // The caretaker holds this snapshot while Document controls access to its state.
    const Document state_;
 };
 
@@ -116,6 +117,7 @@ public:
    void show() const override {cout << "erase line " << line_;}
 
    std::unique_ptr<Command> clone() const override {
+      // Replaying an erase captures the line's current text for its own undo.
       return std::make_unique<EraseCommand>(doc_, line_);
    }
 
@@ -148,6 +150,7 @@ public:
 
    void checkpoint() {
       checkpoint_ = doc_.checkpoint();
+      // The checkpoint becomes the new starting point for undo and redo.
       doneCommands_.clear();
    }
 
@@ -157,6 +160,7 @@ public:
          return;
       }
       doc_.rollback(*checkpoint_);
+      // The restored document has none of the edits made after this checkpoint.
       checkpoint_.reset();
       doneCommands_.clear();
    }
@@ -183,6 +187,7 @@ public:
 private:
    void apply(std::unique_ptr<Command> command) {
       doneCommands_.push_back(std::move(command));
+      // Keep only edits that succeeded so every history entry can be undone.
       if (!doneCommands_.back()->execute())
          doneCommands_.pop_back();
    }

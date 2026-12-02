@@ -65,6 +65,7 @@ private:
 class AirlineLogoFactory {
 public:
    static const AirlineLogo &get(const string &airline) {
+      // The map owns the logos and keeps existing references valid as airlines are added.
       static std::map<string, AirlineLogo> logos;
       auto logo = logos.find(airline);
       if (logo == logos.end())
@@ -104,6 +105,7 @@ public:
    bool isCleared() const {return status_ == Status::cleared;}
    void proceed(){
       std::this_thread::sleep_for(std::chrono::seconds(rand()%3+1)); // wait a while    
+      // Combine the shared logo with this flight's own number.
       cout << "..." << logo_.image() << flightNumber_
            << (task_ == Task::taxiing ? " takes off..." : " lands...") << endl;
    }
